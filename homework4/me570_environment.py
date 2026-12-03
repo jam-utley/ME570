@@ -6,7 +6,7 @@ from matplotlib import pyplot as plt
 from scipy import io as scio
 import numpy as np
 from me570_robot import TwoLink
-from me570_graph import Graph
+#from me570_graph import Graph
 import me570_geometry
 
 obstacle_points = scio.loadmat('twolink_testData.mat')['obstaclePoints']
@@ -64,7 +64,7 @@ def twolink_grid_to_graph(grid_theta, grid_index):
     #pass  # Substitute with your code
     nb_samples_theta = grid_theta.shape[0]
     (grid_theta, grid_index) = twolink_grid_sample(nb_samples_theta)
-    graph = np.full(grid_theta.shape, 
+    graph = np.full(grid_theta.shape,
                     {"neighbors" : np.zeros([8,1]),
                      "neighbors_cost" : np.zeros([8,1]),
                      "g" : 0,
@@ -93,7 +93,7 @@ class SphereWorld:
          different goal locations (one
     for each column).
         """
-        data = scio.loadmat('sphereworld.mat')
+        data = scio.loadmat('sphereWorld.mat')
 
         self.world = []
         for sphere_args in np.reshape(data['world'], (-1, )):
@@ -104,6 +104,8 @@ class SphereWorld:
         self.x_goal = data['xGoal']
         self.x_start = data['xStart']
         self.theta_start = data['thetaStart']
+
+        self.rng = np.random.default_rng()
 
     def plot(self, axes=None):
         """
@@ -132,19 +134,21 @@ class SphereWorld:
         """
         #Pass  # Substitute with your code
         #Iterate over all spheres
-        flag = []
-        for sphere in self.world:
-            center = sphere[0]
-            radius = sphere[1]
-            distance_influence = sphere[2]
+        #flag = []
+        #for sphere in self.world:
+            #center = sphere[0]
+            #radius = sphere[1]
+            #distance_influence = sphere[2]
             #Calculate distances to each sphere's center
-            distance = me570_geometry.Sphere(center, radius, distance_influence)
+            #distance = me570_geometry.Sphere(center, radius, distance_influence)
             #If distance < positive radius, collision
             #If distance > negative radius's magnitude, collision, flag=True
-            if (distance < radius and 0 < radius) or (distance > radius and 0 > radius):
-                flag.append(True)
-            else:
-                flag.append(False)
+            #if (distance < radius and 0 < radius) or (distance > radius and 0 > radius):
+            #    flag.append(True)
+            #else:
+            #    flag.append(False)
+        dist = np.vstack([sphere.distance(x_sample) for sphere in self.world])
+        flag = np.any(dist < 0, axis = 0)
         return flag
 
     def sample(self):
@@ -155,18 +159,22 @@ class SphereWorld:
         """
         #pass  # Substitute with your code
         nb_trials = 1000
-        mu = [0,0]
+        #mu = [0,0]
         size = 10
         # Generate samples randomly from a uniform distribution until a
         # collision is registered from a sphere and the sample
-        for i in range(nb_trials):
+        for _ in range(nb_trials):
             # generate sample
-            rng = np.random.default_rng(seed=42)
-            x_sample = (rng.uniform(mu[0]-size/2, mu[0]+size/2, size = 1),
-                        rng.uniform(mu[1]-size/2, mu[1]+size/2, size = 1))
+            #rng = np.random.default_rng(seed=42) #set in __init__
+            #x_sample = self.rng.uniform(-11, 11, (2, 1))
+            for _ in range(nb_trials):
+                x_sample = np.random.uniform(-size, size, (2, 1))
             # Test sample's collision
-            collision_flag = SphereWorld().is_collision(x_sample)
+            if not self.is_collision(x_sample)[0]:
+                return x_sample
+            #collision_flag = SphereWorld().is_collision(x_sample)
             # If collision, break and return x_sample
-            if True in collision_flag:
-                break
+            #if True in collision_flag:
+            #    break
+        x_sample = None
         return x_sample

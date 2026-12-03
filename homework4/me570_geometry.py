@@ -86,19 +86,19 @@ def segment_collision(vertices_a, vertices_b):
         and abs(vertices_a[1,1]-vertices_b[1,0]) < tol):
         return False
     #If the starting vertex of A overlaps with end of B
-    elif (abs(vertices_a[0,0]-vertices_b[0,1]) < tol
+    if (abs(vertices_a[0,0]-vertices_b[0,1]) < tol
           and abs(vertices_a[1,0]-vertices_b[1,1]) < tol):
         return False
     #If the end of A overlaps with the start of B
-    elif (abs(vertices_a[0,1]-vertices_b[0,0]) < tol
+    if (abs(vertices_a[0,1]-vertices_b[0,0]) < tol
           and abs(vertices_a[1,1]-vertices_b[1,0]) < tol):
         return False
     #If A and B share a starting point
-    elif (abs(vertices_a[0,0]-vertices_b[0,0]) < tol
+    if (abs(vertices_a[0,0]-vertices_b[0,0]) < tol
           and abs(vertices_a[1,0]-vertices_b[1,0]) < tol):
         return False
     #If A and B share an endpoint
-    elif (abs(vertices_a[0,1]-vertices_b[0,1]) < tol
+    if (abs(vertices_a[0,1]-vertices_b[0,1]) < tol
           and abs(vertices_a[1,1]-vertices_b[1,1]) < tol):
         return False
 
@@ -281,8 +281,10 @@ class Sphere:
 
     def plot(self, color):
         """
-        This function draws the sphere (i.e., a circle) of the given radius, and the specified color,
-    and then draws another circle in gray with radius equal to the distance of influence.
+        This function draws the sphere (i.e., a circle) of the given radius,
+        and the specified color,
+        and then draws another circle in gray with radius equal to the distance
+        of influence.
         """
         # Get current axes
         ax = plt.gca()
@@ -316,14 +318,19 @@ class Sphere:
         into account whether the sphere is hollow or filled in.
         """
         #pass  # Substitute with your code
-        d_points_sphere = []
-        for i in range(len(points)):
-            x_point = points[i,0]
-            y_point = points[i,1]
-            x_center = self.center[0]
-            y_center = self.center[1]
-            distance = math.sqrt((x_point-x_center)^2+(y_point-y_center)^2)
-            if self.radius < 0:
-                distance = distance * (-1)
-            d_points_sphere.append(distance)
+        #d_points_sphere = []
+        #for i in range(len(points)):
+        #    x_point = points[i,0]
+        #    y_point = points[i,1]
+        #    x_center = self.center[0]
+        #    y_center = self.center[1]
+        #    distance = math.sqrt((x_point-x_center)^2+(y_point-y_center)^2)
+        #    if self.radius < 0:
+        #        distance = distance * (-1)
+        #    d_points_sphere.append(distance)
+        dist_center = np.linalg.norm(points - self.center, axis = 0)
+        if self.radius > 0:
+            d_points_sphere = dist_center - self.radius
+        else:
+            d_points_sphere = -dist_center - self.radius
         return d_points_sphere
